@@ -1,0 +1,23 @@
+name: VisualCI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  manual:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.2"
+          bundler-cache: true
+      # CI=true leaves the build date and git commit off the cover, as the manual spec does.
+      - name: Build the manual
+        run: CI=true bundle exec rake manual
+      - uses: DocSpring/visualci/clients/github-action@v0.2.52
+        with:
+          token: ${{ secrets.VISUALCI_TOKEN }}
+          upload: manual.pdf
